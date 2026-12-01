@@ -2,6 +2,12 @@
 function Cart({cartItems, setCartItems}) {
     const formatter = new Intl.NumberFormat("es-AR");
 
+    function calculateCartTotal(cartItems) {
+        return cartItems.reduce((total, product) => {
+            return total + product.price * product.quantity
+        }, 0) 
+    }
+
     return(
         <div className="container mt-5">
             <h2 className="mb-4">Cart</h2>
@@ -56,17 +62,23 @@ function Cart({cartItems, setCartItems}) {
             }
             
             {cartItems.length > 0 && (
-                <h4 className="mt-4">
-                    Total:
-                    $
-                    {
-                        formatter.format(
-                            cartItems.reduce((total, product) => {
-                                return total + product.price * product.quantity
-                            }, 0)
-                        )
-                    }
-                </h4>
+                <div className="mt-4">
+                    <h4>
+                        Total:
+                        $
+                        {
+                            formatter.format(
+                                calculateCartTotal(cartItems)
+                            )
+                        }
+                    </h4>
+
+                    <button
+                        onClick={() => setCartItems([])}
+                    >
+                        Empty Cart
+                    </button>
+                </div>
             )}
 
         </div>
