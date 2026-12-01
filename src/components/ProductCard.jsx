@@ -42,7 +42,9 @@ function ProductCard({ product, cartItems, setCartItems }) {
                             )
                         })
                     }}
-                disabled={product.stock <= 0}> 
+                disabled={
+                    product.stock <= 0 || (cartItem && cartItem.quantity >= product.stock)
+                }> 
                     {cartItem ? 
                         `Added (${cartItem.quantity})`
                         : "Add to cart"

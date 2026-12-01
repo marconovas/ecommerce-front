@@ -5,7 +5,7 @@ import apiFetch from "../services/api";
 const API_URL = "http://localhost:3000/products";
 
 
-function Products({ setCartItems }) {
+function Products({ cartItems, setCartItems }) {
     const [products, setProducts] = useState([]);
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -40,6 +40,7 @@ function Products({ setCartItems }) {
         ) : (
             <ProductList 
                 products={products}
+                cartItems={cartItems}
                 setCartItems={setCartItems}
             />
         )
