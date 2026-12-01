@@ -1,5 +1,7 @@
 
-function ProductCard({ product, setCartItems }) {
+function ProductCard({ product, cartItems, setCartItems }) {
+    const cartItem = cartItems.find(item => item.id === product.id);
+
     return(
         <div className="card bg-secondary text-light">
 
@@ -40,9 +42,13 @@ function ProductCard({ product, setCartItems }) {
                             )
                         })
                     }}
-                disabled={product.stock === 0}> 
-                    
-                Add to Cart
+                disabled={
+                    product.stock <= 0 || (cartItem && cartItem.quantity >= product.stock)
+                }> 
+                    {cartItem ? 
+                        `Added (${cartItem.quantity})`
+                        : "Add to cart"
+                    }                    
                 </button>
 
             </div>

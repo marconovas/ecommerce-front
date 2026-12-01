@@ -32,6 +32,7 @@ function App() {
           path="/products" 
           element={
             <Products
+              cartItems={cartItems}
               setCartItems={setCartItems}
             />
           }
