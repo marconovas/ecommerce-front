@@ -1,6 +1,7 @@
 
 function Cart({cartItems, setCartItems}) {
     const formatter = new Intl.NumberFormat("es-AR");
+    const hasStockConflict = cartItems.some(item => item.stockConflict);
 
     function calculateCartTotal(cartItems) {
         return cartItems.reduce((total, product) => {
@@ -28,7 +29,7 @@ function Cart({cartItems, setCartItems}) {
                                 </h4>
 
                                 {item.stockConflict && (
-                                    <span>
+                                    <span className="alert alert-warning">
                                         Not enough stock, Available: {item.stock}. Ordered: {item.quantity}
                                     </span>
                                 )} 
@@ -41,7 +42,7 @@ function Cart({cartItems, setCartItems}) {
 
                                     <button className="btn btn-primary" onClick={() => setCartItems(prev => 
                                         prev.map(product => { 
-                                            if(product.id === item.id && item.quantity < product.stock) {
+                                            if(product.id === item.id && product.quantity < product.stock) {
                                                 const newQuantity = product.quantity + 1;
 
                                                 return {
@@ -106,6 +107,12 @@ function Cart({cartItems, setCartItems}) {
                         onClick={() => setCartItems([])}
                     >
                         Empty Cart
+                    </button>
+
+                    <button
+                        disabled={hasStockConflict}
+                    >
+                        Checkout
                     </button>
                 </div>
             )}
