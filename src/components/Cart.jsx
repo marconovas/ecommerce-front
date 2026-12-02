@@ -1,6 +1,7 @@
 
 function Cart({cartItems, setCartItems}) {
     const formatter = new Intl.NumberFormat("es-AR");
+    const hasStockConflict = cartItems.some(item => item.stockConflict);
 
     function calculateCartTotal(cartItems) {
         return cartItems.reduce((total, product) => {
@@ -19,31 +20,59 @@ function Cart({cartItems, setCartItems}) {
                     </div>
                 ) : (
                     cartItems.map(item => (
+                        
                         <div className="card bg-secondary text-light mb-3" key={item.id}>
                             <div className="card-body">
     
-                                <h4 className="card-title">{item.name}</h4>
+                                <h4 className="card-title">
+                                    {item.name}
+                                </h4>
+
+                                {item.stockConflict && (
+                                    <span className="alert alert-warning">
+                                        Not enough stock, Available: {item.stock}. Ordered: {item.quantity}
+                                    </span>
+                                )} 
+
                                 <p className="card-text">Price: ${formatter.format(item.price)}</p>
                                 <div className="d-flex align-items-center gap-2">
                                     <span>
                                         Quantity: {item.quantity}
                                     </span>
+
                                     <button className="btn btn-primary" onClick={() => setCartItems(prev => 
-                                        prev.map(product => 
-                                            product.id === item.id && product.quantity < product.stock
-                                            ?   {...product, quantity: product.quantity + 1 }
-                                            : product
-                                        )
+                                        prev.map(product => { 
+                                            if(product.id === item.id && product.quantity < product.stock) {
+                                                const newQuantity = product.quantity + 1;
+
+                                                return {
+                                                    ...product,
+                                                    quantity: newQuantity,
+                                                    stockConflict: newQuantity > product.stock
+                                                }
+                                            }
+
+                                            return product;
+                                        })
                                     )} disabled={item.quantity >= item.stock}>
                                         +
                                     </button>
     
                                     <button className="btn btn-primary" onClick={() => setCartItems(prev => 
-                                        prev.map(product => 
-                                            product.id === item.id 
-                                            ? {...product, quantity: product.quantity - 1 }
-                                            : product
-                                        ).filter(product => 
+                                        prev.map(product => {
+                                            if(product.id === item.id) {
+                                                const newQuantity = product.quantity - 1;
+
+                                                return {
+                                                    ...product,
+                                                    quantity: newQuantity,
+                                                    stockConflict: newQuantity > product.stock
+                                                };
+                                            }
+
+                                            return product;
+
+                                        }).filter(product => 
                                             product.quantity > 0
                                         )
                                     )}>
@@ -57,6 +86,7 @@ function Cart({cartItems, setCartItems}) {
                                 </div>
                             </div>
                         </div>
+                        
                     ))
                 )
             }
@@ -77,6 +107,12 @@ function Cart({cartItems, setCartItems}) {
                         onClick={() => setCartItems([])}
                     >
                         Empty Cart
+                    </button>
+
+                    <button
+                        disabled={hasStockConflict}
+                    >
+                        Checkout
                     </button>
                 </div>
             )}
